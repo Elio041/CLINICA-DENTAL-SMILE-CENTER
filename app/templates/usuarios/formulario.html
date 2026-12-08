@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Usuario{% endblock %}
+{% block contenido %}
+  {% set es_el_mismo = editando and usuario.id_usuario == current_user.id_usuario %}
+  <h3 class="mb-3">{{ 'Editar usuario' if editando else 'Nuevo usuario' }}</h3>
+
+  <form method="post" class="card card-body" style="max-width: 600px;">
+    <div class="mb-3">
+      <label class="form-label">Nombre completo</label>
+      <input type="text" name="nombre" class="form-control" value="{{ usuario.nombre or '' }}" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Correo</label>
+      <input type="email" name="correo" class="form-control" value="{{ usuario.correo or '' }}" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Rol</label>
+      <select name="id_rol" class="form-select" {% if es_el_mismo %}disabled{% endif %}>
+        {% for r in roles %}
+          <option value="{{ r.id_rol }}" {% if usuario.id_rol == r.id_rol %}selected{% endif %}>{{ r.nombre_rol }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Contraseña</label>
+      <input type="password" name="contrasena" class="form-control"
+             {% if not editando %}required{% endif %}
+             placeholder="{{ 'Déjala vacía para no cambiarla' if editando else 'Mínimo 6 caracteres' }}">
+    </div>
+    {% if editando %}
+      <div class="form-check mb-3">
+        <input type="checkbox" name="estado" class="form-check-input" id="estado"
+               {% if usuario.estado %}checked{% endif %} {% if es_el_mismo %}disabled{% endif %}>
+        <label class="form-check-label" for="estado">Usuario activo</label>
+      </div>
+    {% endif %}
+    <div>
+      <button class="btn btn-primary">Guardar</button>
+      <a href="{{ url_for('usuarios.lista') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

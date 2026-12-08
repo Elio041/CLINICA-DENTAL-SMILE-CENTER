@@ -30,6 +30,9 @@ def create_app():
     app.register_blueprint(especialidades)
     app.register_blueprint(tratamientos)
 
+    from app.usuarios.rutas import usuarios
+    app.register_blueprint(usuarios)
+
     @app.errorhandler(403)
     def prohibido(error):
         return render_template("403.html"), 403
