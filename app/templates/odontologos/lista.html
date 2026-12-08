@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titulo %}Odontólogos{% endblock %}
+{% block contenido %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Odontólogos</h3>
+    <a href="{{ url_for('odontologos.nuevo') }}" class="btn btn-primary">+ Nuevo odontólogo</a>
+  </div>
+
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-md-6">
+      <input type="text" name="q" value="{{ buscar }}" class="form-control"
+             placeholder="Buscar por nombre o especialidad">
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-secondary">Buscar</button>
+    </div>
+  </form>
+
+  <div class="card">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>Nombre</th><th>Especialidad</th><th>Teléfono</th><th>Usuario</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for o in pagina.items %}
+          <tr>
+            <td>{{ o.nombre_completo }}</td>
+            <td>{{ o.especialidad.nombre_especialidad if o.especialidad else '' }}</td>
+            <td>{{ o.telefono or '' }}</td>
+            <td>{{ o.usuario.correo if o.usuario else '' }}</td>
+            <td>
+              <a href="{{ url_for('odontologos.editar', id=o.id_odontologo) }}"
+                 class="btn btn-sm btn-outline-primary">Editar</a>
+              <form method="post" action="{{ url_for('odontologos.eliminar', id=o.id_odontologo) }}"
+                    class="d-inline" onsubmit="return confirm('¿Eliminar este odontólogo?')">
+                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted">No hay odontólogos</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagina.pages > 1 %}
+    <div class="mt-3 d-flex align-items-center gap-3">
+      {% if pagina.has_prev %}
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{{ url_for('odontologos.lista', pagina=pagina.prev_num, q=buscar) }}">Anterior</a>
+      {% endif %}
+      <span>Página {{ pagina.page }} de {{ pagina.pages }}</span>
+      {% if pagina.has_next %}
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{{ url_for('odontologos.lista', pagina=pagina.next_num, q=buscar) }}">Siguiente</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

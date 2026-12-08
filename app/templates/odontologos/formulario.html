@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block titulo %}Odontólogo{% endblock %}
+{% block contenido %}
+  <h3 class="mb-3">{{ 'Editar odontólogo' if editando else 'Nuevo odontólogo' }}</h3>
+
+  <form method="post" class="card card-body mb-4">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Nombres</label>
+        <input type="text" name="nombres" class="form-control" value="{{ odontologo.nombres or '' }}" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Apellidos</label>
+        <input type="text" name="apellidos" class="form-control" value="{{ odontologo.apellidos or '' }}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Teléfono</label>
+        <input type="text" name="telefono" class="form-control" value="{{ odontologo.telefono or '' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Especialidad</label>
+        <select name="id_especialidad" class="form-select" required>
+          {% for e in especialidades %}
+            <option value="{{ e.id_especialidad }}"
+                    {% if odontologo.id_especialidad == e.id_especialidad %}selected{% endif %}>
+              {{ e.nombre_especialidad }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Usuario (cuenta de acceso)</label>
+        {% if editando %}
+          <input type="text" class="form-control" value="{{ odontologo.usuario.correo }}" disabled>
+        {% else %}
+          <select name="id_usuario" class="form-select" required>
+            {% for u in usuarios %}
+              <option value="{{ u.id_usuario }}">{{ u.nombre }} ({{ u.correo }})</option>
+            {% endfor %}
+          </select>
+        {% endif %}
+      </div>
+    </div>
+    <div class="mt-4">
+      <button class="btn btn-primary">Guardar</button>
+      <a href="{{ url_for('odontologos.lista') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+
+  {% if editando %}
+    <div class="card">
+      <div class="card-header">Horarios de atención</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('odontologos.agregar_horario', id=odontologo.id_odontologo) }}"
+              class="row g-2 mb-3">
+          <div class="col-md-3">
+            <select name="dia_semana" class="form-select">
+              {% for d in dias %}<option>{{ d }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <input type="time" name="hora_inicio" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <input type="time" name="hora_fin" class="form-control" required>
+          </div>
+          <div class="col-auto">
+            <button class="btn btn-outline-primary">+ Agregar horario</button>
+          </div>
+        </form>
+
+        <table class="table mb-0">
+          <thead><tr><th>Día</th><th>Hora de inicio</th><th>Hora de fin</th><th></th></tr></thead>
+          <tbody>
+            {% for h in odontologo.horarios %}
+              <tr>
+                <td>{{ h.dia_semana }}</td>
+                <td>{{ h.hora_inicio.strftime('%H:%M') }}</td>
+                <td>{{ h.hora_fin.strftime('%H:%M') }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('odontologos.eliminar_horario', id=h.id_horario) }}">
+                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center text-muted">Sin horarios registrados</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

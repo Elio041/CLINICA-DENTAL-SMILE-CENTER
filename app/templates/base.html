@@ -24,7 +24,7 @@
         <a class="list-group-item list-group-item-action" href="{{ url_for('principal.inicio') }}">Inicio</a>
         {% if rol == "Administrador" %}
           <a class="list-group-item list-group-item-action" href="{{ url_for('usuarios.lista') }}">Usuarios</a>
-          <a class="list-group-item list-group-item-action" href="#">Odontólogos</a>
+          <a class="list-group-item list-group-item-action" href="{{ url_for('odontologos.lista') }}">Odontólogos</a>
           <a class="list-group-item list-group-item-action" href="{{ url_for('especialidades.lista') }}">Especialidades</a>
           <a class="list-group-item list-group-item-action" href="{{ url_for('pacientes.lista') }}">Pacientes</a>
           <a class="list-group-item list-group-item-action" href="#">Citas</a>
