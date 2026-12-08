@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, render_template
 from config import Config
 from app.extensiones import db, migrate, login_manager
 
@@ -13,8 +13,21 @@ def create_app():
 
     from app import modelos  # para que Flask-Migrate vea las tablas
 
-    @app.route("/")
-    def inicio():
-        return "Clínica Smile Center funcionando"
+    from app.auth.rutas import auth
+    from app.principal.rutas import principal
+    app.register_blueprint(auth)
+    app.register_blueprint(principal)
 
+    from app.comandos import registrar_comandos
+    registrar_comandos(app)
+
+    @app.errorhandler(403)
+    def prohibido(error):
+        return render_template("403.html"), 403
     return app
+
+    #@app.route("/")
+    #def inicio():
+    #    return "Clínica Smile Center funcionando"
+
+    #return app

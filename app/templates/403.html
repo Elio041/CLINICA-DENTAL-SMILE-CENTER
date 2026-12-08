@@ -1,0 +1,6 @@
+Teen{% extends "base.html" %}
+{% block contenido %}
+  <h3>Acceso no permitido</h3>
+  <p>Tu rol no tiene permiso para entrar a esta página.</p>
+  <a href="{{ url_for('principal.inicio') }}" class="btn btn-primary">Volver al inicio</a>
+{% endblock %}

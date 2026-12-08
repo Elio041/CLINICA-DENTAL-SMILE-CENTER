@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <h3 class="mb-4">Inicio del Administrador</h3>
+
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card"><div class="card-body">
+        <small class="text-muted">Citas de hoy</small>
+        <h2>{{ citas_hoy }}</h2>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card"><div class="card-body">
+        <small class="text-muted">Pacientes registrados</small>
+        <h2>{{ total_pacientes }}</h2>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card"><div class="card-body">
+        <small class="text-muted">Ingresos del mes</small>
+        <h2>Bs. {{ ingresos_mes }}</h2>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Próximas citas</div>
+    <table class="table mb-0">
+      <thead><tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Odontólogo</th></tr></thead>
+      <tbody>
+        {% for c in proximas %}
+          <tr>
+            <td>{{ c.fecha.strftime('%d/%m/%Y') }}</td>
+            <td>{{ c.hora.strftime('%H:%M') }}</td>
+            <td>{{ c.paciente.nombre_completo }}</td>
+            <td>{{ c.odontologo.nombre_completo }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center text-muted">No hay citas próximas</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

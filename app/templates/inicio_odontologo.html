@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <h3 class="mb-4">Inicio del Odontólogo</h3>
+
+  <div class="card">
+    <div class="card-header">Mis citas de hoy</div>
+    <table class="table mb-0">
+      <thead><tr><th>Hora</th><th>Paciente</th><th>Estado</th></tr></thead>
+      <tbody>
+        {% for c in citas %}
+          <tr>
+            <td>{{ c.hora.strftime('%H:%M') }}</td>
+            <td>{{ c.paciente.nombre_completo }}</td>
+            <td>{{ c.estado }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" class="text-center text-muted">No tienes citas hoy</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
