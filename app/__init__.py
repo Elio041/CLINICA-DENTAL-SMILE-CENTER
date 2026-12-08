@@ -36,6 +36,18 @@ def create_app():
     from app.odontologos.rutas import odontologos
     app.register_blueprint(odontologos)
 
+    from app.bitacora.rutas import bitacora
+    app.register_blueprint(bitacora)
+
+    from app.citas.rutas import citas
+    app.register_blueprint(citas)
+
+    from app.historial.rutas import historial
+    app.register_blueprint(historial)
+
+    from app.pagos.rutas import pagos
+    app.register_blueprint(pagos)
+
     @app.errorhandler(403)
     def prohibido(error):
         return render_template("403.html"), 403

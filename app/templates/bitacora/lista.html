@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Bitácora{% endblock %}
+{% block contenido %}
+  <h3 class="mb-3">Bitácora del sistema</h3>
+
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-md-3">
+      <select name="usuario" class="form-select">
+        <option value="">Todos los usuarios</option>
+        {% for u in usuarios %}
+          <option value="{{ u.id_usuario }}" {% if id_usuario == u.id_usuario %}selected{% endif %}>{{ u.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <input type="date" name="desde" value="{{ desde }}" class="form-control" title="Desde">
+    </div>
+    <div class="col-md-2">
+      <input type="date" name="hasta" value="{{ hasta }}" class="form-control" title="Hasta">
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-secondary">Buscar</button>
+    </div>
+  </form>
+
+  <div class="card">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Tabla afectada</th></tr></thead>
+      <tbody>
+        {% for b in pagina.items %}
+          <tr>
+            <td>{{ b.fecha_hora.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>{{ b.usuario.nombre if b.usuario else '' }}</td>
+            <td>{{ b.accion }}</td>
+            <td>{{ b.tabla_afectada or '' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center text-muted">No hay registros</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <small class="text-muted">Solo lectura: los registros no se pueden editar ni eliminar.</small>
+
+  {% if pagina.pages > 1 %}
+    <div class="mt-3 d-flex align-items-center gap-3">
+      {% if pagina.has_prev %}
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{{ url_for('bitacora.lista', pagina=pagina.prev_num, usuario=id_usuario, desde=desde, hasta=hasta) }}">Anterior</a>
+      {% endif %}
+      <span>Página {{ pagina.page }} de {{ pagina.pages }}</span>
+      {% if pagina.has_next %}
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{{ url_for('bitacora.lista', pagina=pagina.next_num, usuario=id_usuario, desde=desde, hasta=hasta) }}">Siguiente</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

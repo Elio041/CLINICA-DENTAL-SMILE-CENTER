@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Comprobante{% endblock %}
+{% block contenido %}
+  <div class="card card-body mx-auto" style="max-width: 520px;">
+    <h4 class="text-center">Clínica Dental Smile Center</h4>
+    <p class="text-center text-muted mb-3">Comprobante de pago N.º {{ pago.id_pago }}</p>
+
+    <div><strong>Fecha:</strong> {{ pago.fecha_pago.strftime('%d/%m/%Y') }}</div>
+    <div><strong>Paciente:</strong> {{ pago.cita.paciente.nombre_completo }} (CI {{ pago.cita.paciente.ci }})</div>
+    <div><strong>Odontólogo:</strong> {{ pago.cita.odontologo.nombre_completo }}</div>
+    <div><strong>Tratamientos:</strong> {{ pago.cita.detalles | map(attribute='tratamiento.nombre') | join(', ') }}</div>
+    <div><strong>Método:</strong> {{ pago.metodo.nombre }}</div>
+    <div><strong>Cobrado por:</strong> {{ pago.cobrador.nombre }}</div>
+    <hr>
+    <div><strong>Total de la cita:</strong> Bs. {{ pago.cita.total }}</div>
+    <div class="fs-5"><strong>Monto pagado:</strong> Bs. {{ pago.monto }}</div>
+    <div><strong>Saldo pendiente:</strong> Bs. {{ saldo }}</div>
+    {% if pago.estado == 'anulado' %}
+      <div class="alert alert-danger mt-3 mb-0 text-center">PAGO ANULADO</div>
+    {% endif %}
+  </div>
+
+  <div class="text-center mt-3 d-print-none">
+    <button class="btn btn-primary" onclick="window.print()">Imprimir</button>
+    <a href="{{ url_for('pagos.lista') }}" class="btn btn-secondary">Volver</a>
+  </div>
+{% endblock %}

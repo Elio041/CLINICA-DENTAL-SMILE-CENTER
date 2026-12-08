@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block titulo %}Citas{% endblock %}
+{% block contenido %}
+  {% set colores = {'pendiente': 'bg-warning text-dark',
+                    'atendida': 'bg-success', 'cancelada': 'bg-secondary'} %}
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Citas</h3>
+    {% if puede_editar %}
+      <a href="{{ url_for('citas.nuevo') }}" class="btn btn-primary">+ Nueva cita</a>
+    {% endif %}
+  </div>
+
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-md-3">
+      <input type="text" name="q" value="{{ buscar }}" class="form-control"
+             placeholder="Paciente (CI o nombre)">
+    </div>
+    <div class="col-md-2">
+      <input type="date" name="fecha" value="{{ fecha }}" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <select name="estado" class="form-select">
+        <option value="">Todos los estados</option>
+        {% for e in estados %}
+          <option value="{{ e }}" {% if estado == e %}selected{% endif %}>{{ e|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if odontologos %}
+      <div class="col-md-3">
+        <select name="odontologo" class="form-select">
+          <option value="">Todos los odontólogos</option>
+          {% for o in odontologos %}
+            <option value="{{ o.id_odontologo }}" {% if id_odontologo == o.id_odontologo %}selected{% endif %}>
+              {{ o.nombre_completo }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endif %}
+    <div class="col-auto">
+      <button class="btn btn-outline-secondary">Filtrar</button>
+    </div>
+  </form>
+
+  <div class="card">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Fecha</th><th>Hora</th><th>Paciente</th><th>Odontólogo</th>
+          <th>Tratamientos</th><th>Total</th><th>Estado</th>
+          {% if puede_editar or es_odontologo %}<th>Acciones</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in pagina.items %}
+          <tr>
+            <td>{{ c.fecha.strftime('%d/%m/%Y') }}</td>
+            <td>{{ c.hora.strftime('%H:%M') }}</td>
+            <td>{{ c.paciente.nombre_completo }}</td>
+            <td>{{ c.odontologo.nombre_completo }}</td>
+            <td>{{ c.detalles | map(attribute='tratamiento.nombre') | join(', ') }}</td>
+            <td>Bs. {{ c.total }}</td>
+            <td><span class="badge {{ colores[c.estado] }}">{{ c.estado|capitalize }}</span></td>
+
+            {% if puede_editar %}
+              <td>
+                {% if c.estado != 'atendida' %}
+                  <a href="{{ url_for('citas.editar', id=c.id_cita) }}"
+                     class="btn btn-sm btn-outline-primary">Editar</a>
+                {% endif %}
+                {% if c.estado == 'pendiente' %}
+                  <form method="post" action="{{ url_for('citas.cancelar', id=c.id_cita) }}"
+                        class="d-inline" onsubmit="return confirm('¿Cancelar esta cita?')">
+                    <button class="btn btn-sm btn-outline-warning">Cancelar</button>
+                  </form>
+                {% endif %}
+                {% if es_admin %}
+                  <form method="post" action="{{ url_for('citas.eliminar', id=c.id_cita) }}"
+                        class="d-inline" onsubmit="return confirm('¿Eliminar esta cita?')">
+                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                  </form>
+                {% endif %}
+                {% if c.estado != 'cancelada' %}
+                <a href="{{ url_for('pagos.nuevo', cita=c.id_cita) }}"
+                class="btn btn-sm btn-outline-success">Cobrar</a>
+                {% endif %}
+              </td>
+            {% elif es_odontologo %}
+              <td>
+                {% if c.estado == 'pendiente' %}
+                  <form>
+                    <a href="{{ url_for('historial.atender', id=c.id_cita) }}" class="btn btn-sm btn-success">Atender</a>
+                  </form>
+                {% endif %}
+              </td>
+            {% endif %}
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted">No hay citas</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagina.pages > 1 %}
+    <div class="mt-3 d-flex align-items-center gap-3">
+      {% if pagina.has_prev %}
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{{ url_for('citas.lista', pagina=pagina.prev_num, q=buscar, fecha=fecha, estado=estado, odontologo=id_odontologo) }}">Anterior</a>
+      {% endif %}
+      <span>Página {{ pagina.page }} de {{ pagina.pages }}</span>
+      {% if pagina.has_next %}
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{{ url_for('citas.lista', pagina=pagina.next_num, q=buscar, fecha=fecha, estado=estado, odontologo=id_odontologo) }}">Siguiente</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

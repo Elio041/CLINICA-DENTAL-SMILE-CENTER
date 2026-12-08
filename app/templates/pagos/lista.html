@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block titulo %}Pagos{% endblock %}
+{% block contenido %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Pagos</h3>
+    <div>
+      <a href="{{ url_for('pagos.metodo') }}" class="btn btn-outline-primary">+ Nuevo método de pago</a>
+      <a href="{{ url_for('pagos.nuevo') }}" class="btn btn-primary">+ Registro pago</a>
+    </div>
+  </div>
+
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-md-4">
+      <input type="text" name="q" value="{{ buscar }}" class="form-control"
+             placeholder="Paciente (CI o nombre)">
+    </div>
+    <div class="col-md-3">
+      <input type="date" name="fecha" value="{{ fecha }}" class="form-control">
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Filtrar</button></div>
+  </form>
+
+  <div class="card">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>Fecha</th><th>Paciente</th><th>Tratamiento</th><th>Monto</th>
+            <th>Método</th><th>Estado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for p in pagina.items %}
+          <tr>
+            <td>{{ p.fecha_pago.strftime('%d/%m/%Y') }}</td>
+            <td>{{ p.cita.paciente.nombre_completo }}</td>
+            <td>{{ p.cita.detalles | map(attribute='tratamiento.nombre') | join(', ') }}</td>
+            <td>Bs. {{ p.monto }}</td>
+            <td>{{ p.metodo.nombre }}</td>
+            <td>
+              <span class="badge {{ 'bg-success' if p.estado == 'pagado' else 'bg-secondary' }}">
+                {{ p.estado|capitalize }}
+              </span>
+            </td>
+            <td>
+              <a href="{{ url_for('pagos.comprobante', id=p.id_pago) }}"
+                 class="btn btn-sm btn-outline-primary">Comprobante</a>
+              {% if es_admin and p.estado == 'pagado' %}
+                <form method="post" action="{{ url_for('pagos.anular', id=p.id_pago) }}"
+                      class="d-inline" onsubmit="return confirm('¿Anular este pago?')">
+                  <button class="btn btn-sm btn-outline-danger">Anular</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted">No hay pagos</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagina.pages > 1 %}
+    <div class="mt-3 d-flex align-items-center gap-3">
+      {% if pagina.has_prev %}
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{{ url_for('pagos.lista', pagina=pagina.prev_num, q=buscar, fecha=fecha) }}">Anterior</a>
+      {% endif %}
+      <span>Página {{ pagina.page }} de {{ pagina.pages }}</span>
+      {% if pagina.has_next %}
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{{ url_for('pagos.lista', pagina=pagina.next_num, q=buscar, fecha=fecha) }}">Siguiente</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

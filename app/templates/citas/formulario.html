@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block titulo %}Cita{% endblock %}
+{% block contenido %}
+  <h3 class="mb-3">{{ 'Editar cita' if editando else 'Nueva cita' }}</h3>
+
+  <form method="post" class="card card-body mb-4">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Paciente</label>
+        <select name="id_paciente" class="form-select" required>
+          <option value="">Elige un paciente</option>
+          {% for p in pacientes %}
+            <option value="{{ p.id_paciente }}" {% if datos.id_paciente == p.id_paciente %}selected{% endif %}>
+              {{ p.nombre_completo }} (CI {{ p.ci }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Odontólogo</label>
+        <select name="id_odontologo" class="form-select" required>
+          <option value="">Elige un odontólogo</option>
+          {% for o in odontologos %}
+            <option value="{{ o.id_odontologo }}" {% if datos.id_odontologo == o.id_odontologo %}selected{% endif %}>
+              {{ o.nombre_completo }}{% if o.especialidad %} - {{ o.especialidad.nombre_especialidad }}{% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Fecha</label>
+        <input type="date" name="fecha" class="form-control" value="{{ datos.fecha }}" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Hora</label>
+        <input type="time" name="hora" class="form-control" value="{{ datos.hora }}" required>
+      </div>
+      {% if editando %}
+        <div class="col-md-3">
+          <label class="form-label">Estado</label>
+          <select name="estado" class="form-select">
+            {% for e in estados %}
+              <option value="{{ e }}" {% if datos.estado == e %}selected{% endif %}>{{ e|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
+
+      <div class="col-12">
+        <label class="form-label">Tratamientos</label>
+        <div class="row">
+          {% for t in tratamientos %}
+            <div class="col-md-4">
+              <div class="form-check">
+                <input type="checkbox" name="tratamientos" value="{{ t.id_tratamiento }}"
+                       class="form-check-input" id="t{{ t.id_tratamiento }}"
+                       {% if t.id_tratamiento in datos.tratamientos %}checked{% endif %}>
+                <label class="form-check-label" for="t{{ t.id_tratamiento }}">
+                  {{ t.nombre }} (Bs. {{ t.precio }})
+                </label>
+              </div>
+            </div>
+          {% else %}
+            <p class="text-muted">Primero crea tratamientos en el módulo Tratamientos.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <button class="btn btn-primary">Guardar</button>
+      <a href="{{ url_for('citas.lista') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+
+  <div class="card">
+    <div class="card-header">Horarios de atención</div>
+    <ul class="list-group list-group-flush">
+      {% for o in odontologos %}
+        <li class="list-group-item">
+          <strong>{{ o.nombre_completo }}:</strong>
+          {% for h in o.horarios %}
+            {{ h.dia_semana }} {{ h.hora_inicio.strftime('%H:%M') }}-{{ h.hora_fin.strftime('%H:%M') }}{% if not loop.last %}, {% endif %}
+          {% else %}
+            <span class="text-muted">sin horarios registrados</span>
+          {% endfor %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endblock %}

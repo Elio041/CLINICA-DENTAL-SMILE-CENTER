@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar pago{% endblock %}
+{% block contenido %}
+  <h3 class="mb-3">Registrar pago</h3>
+
+  <form method="post" class="card card-body">
+    <div class="row g-3">
+      <div class="col-md-12">
+        <label class="form-label">Cita</label>
+        <select name="id_cita" class="form-select" required>
+          <option value="">Elige una cita</option>
+          {% for c, pendiente in citas %}
+            <option value="{{ c.id_cita }}" {% if datos.id_cita == c.id_cita %}selected{% endif %}>
+              {{ c.fecha.strftime('%d/%m/%Y') }} - {{ c.paciente.nombre_completo }}
+              (Total Bs. {{ c.total }} · Saldo Bs. {{ pendiente }})
+            </option>
+          {% endfor %}
+        </select>
+        {% if not citas %}
+          <div class="form-text">No hay citas con saldo pendiente.</div>
+        {% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Método de pago</label>
+        <select name="id_metodo" class="form-select" required>
+          <option value="">Elige un método</option>
+          {% for m in metodos %}
+            <option value="{{ m.id_metodo }}" {% if datos.id_metodo == m.id_metodo %}selected{% endif %}>
+              {{ m.nombre }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Monto (Bs.)</label>
+        <input type="number" step="0.01" min="0.01" name="monto" value="{{ datos.monto }}"
+               class="form-control" required>
+      </div>
+    </div>
+    <div class="mt-4">
+      <button class="btn btn-primary">Guardar pago</button>
+      <a href="{{ url_for('pagos.lista') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

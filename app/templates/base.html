@@ -27,12 +27,12 @@
           <a class="list-group-item list-group-item-action" href="{{ url_for('odontologos.lista') }}">Odontólogos</a>
           <a class="list-group-item list-group-item-action" href="{{ url_for('especialidades.lista') }}">Especialidades</a>
           <a class="list-group-item list-group-item-action" href="{{ url_for('pacientes.lista') }}">Pacientes</a>
-          <a class="list-group-item list-group-item-action" href="#">Citas</a>
+          <a class="list-group-item list-group-item-action" href="{{ url_for('citas.lista') }}">Citas</a>
           <a class="list-group-item list-group-item-action" href="{{ url_for('tratamientos.lista') }}">Tratamientos</a>
-          <a class="list-group-item list-group-item-action" href="#">Historial</a>
-          <a class="list-group-item list-group-item-action" href="#">Pagos</a>
+          <a class="list-group-item list-group-item-action" href="{{ url_for('historial.inicio') }}">Historial</a>
+          <a class="list-group-item list-group-item-action" href="{{ url_for('pagos.lista') }}">Pagos</a>
           <a class="list-group-item list-group-item-action" href="#">Reportes</a>
-          <a class="list-group-item list-group-item-action" href="#">Bitácora</a>
+          <a class="list-group-item list-group-item-action" href="{{ url_for('bitacora.lista') }}">Bitácora</a>
         {% elif rol == "Odontologo" %}
           <a class="list-group-item list-group-item-action" href="#">Citas</a>
           <a class="list-group-item list-group-item-action" href="#">Historial</a>

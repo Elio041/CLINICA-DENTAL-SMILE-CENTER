@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titulo %}Historial clínico{% endblock %}
+{% block contenido %}
+  <h3 class="mb-3">Historial clínico</h3>
+
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-md-4">
+      <input type="text" name="ci" value="{{ ci }}" class="form-control" placeholder="Buscar paciente por CI">
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Buscar</button></div>
+  </form>
+
+  {% if paciente %}
+    <div class="card card-body mb-3">
+      <h5>{{ paciente.nombre_completo }}</h5>
+      <div>CI: {{ paciente.ci }} · Edad: {{ edad if edad is not none else '-' }} · Teléfono: {{ paciente.telefono or '-' }}</div>
+      <hr>
+      <strong>Antecedentes</strong>
+      <ul class="mb-2">
+        {% for a in paciente.antecedentes %}
+          <li><strong>{{ a.tipo }}:</strong> {{ a.descripcion }}</li>
+        {% else %}
+          <li class="text-muted">Sin antecedentes registrados</li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="{{ url_for('historial.agregar_antecedente', id_paciente=paciente.id_paciente) }}"
+            class="row g-2">
+        <div class="col-md-3"><input name="tipo" class="form-control" placeholder="Tipo (alergia...)" required></div>
+        <div class="col-md-6"><input name="descripcion" class="form-control" placeholder="Descripción" required></div>
+        <div class="col-auto"><button class="btn btn-primary">Agregar antecedente</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <table class="table mb-0">
+        <thead>
+          <tr><th>Fecha</th><th>Diagnóstico</th><th>Tratamiento</th><th>Odontólogo</th><th>Notas</th></tr>
+        </thead>
+        <tbody>
+          {% for n in notas %}
+            <tr>
+              <td>{{ n.fecha.strftime('%d/%m/%Y') }}</td>
+              <td>{{ n.diagnostico }}</td>
+              <td>{{ n.cita.detalles | map(attribute='tratamiento.nombre') | join(', ') }}</td>
+              <td>{{ n.odontologo.nombre_completo }}</td>
+              <td>
+                {{ n.observaciones }}
+                {% for r in n.recetas %}
+                  <div class="small text-muted">Receta: {{ r.medicamento }} - {{ r.indicaciones }}</div>
+                {% endfor %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-center text-muted">Este paciente aún no tiene atenciones</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}
