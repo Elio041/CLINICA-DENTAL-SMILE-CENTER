@@ -13,9 +13,10 @@ def create_app():
 
     from app import modelos  # para que Flask-Migrate vea las tablas
 
+    from app.publico.rutas import publico
     from app.auth.rutas import auth
     from app.principal.rutas import principal
-
+    app.register_blueprint(publico)
     app.register_blueprint(auth)
     app.register_blueprint(principal)
 
@@ -48,15 +49,11 @@ def create_app():
     from app.pagos.rutas import pagos
     app.register_blueprint(pagos)
 
+    from app.reportes.rutas import reportes
+    app.register_blueprint(reportes)
+
     @app.errorhandler(403)
     def prohibido(error):
         return render_template("403.html"), 403
 
-    
     return app
-
-    #@app.route("/")
-    #def inicio():
-    #    return "Clínica Smile Center funcionando"
-
-    #return app

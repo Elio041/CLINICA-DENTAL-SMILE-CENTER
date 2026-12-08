@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Reportes</h3>
+    <a href="{{ url_for('reportes.pdf', periodo=periodo) }}" class="btn btn-primary">Exportar PDF</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    {% for titulo, valor in datos.tarjetas %}
+      <div class="col-6 col-md-3">
+        <div class="card card-body text-center">
+          <div class="text-muted small">{{ titulo }}</div>
+          <div class="fs-3 fw-bold">{{ valor }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+      <select name="periodo" class="form-select" onchange="this.form.submit()">
+        {% for clave, nombre in periodos.items() %}
+          <option value="{{ clave }}" {% if periodo == clave %}selected{% endif %}>{{ nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto align-self-center text-muted small">
+      {{ datos.inicio.strftime('%d/%m/%Y') }} al {{ datos.fin.strftime('%d/%m/%Y') }}
+    </div>
+  </form>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">Resumen por mes</div>
+        <table class="table mb-0">
+          <thead><tr><th>Concepto</th><th class="text-end">Valor</th></tr></thead>
+          <tbody>
+            {% for concepto, valor in datos.resumen %}
+              <tr><td>{{ concepto }}</td><td class="text-end">{{ valor }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">Ingreso por tratamiento</div>
+        <table class="table mb-0">
+          <thead><tr><th>Tratamiento</th><th class="text-end">Monto</th></tr></thead>
+          <tbody>
+            {% for nombre, monto in datos.tratamientos %}
+              <tr><td>{{ nombre }}</td><td class="text-end">{{ monto }}</td></tr>
+            {% else %}
+              <tr><td colspan="2" class="text-center text-muted">Sin citas atendidas en este periodo</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}

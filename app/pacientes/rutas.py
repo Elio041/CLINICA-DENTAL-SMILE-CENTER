@@ -1,6 +1,6 @@
 from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash
-from flask_login import login_required
+from flask_login import login_required, current_user
 from sqlalchemy import or_
 from app.extensiones import db
 from app.modelos import Paciente
@@ -29,7 +29,7 @@ def llenar(paciente):
 
 @pacientes.route("/")
 @login_required
-@rol_requerido(*ROLES)
+@rol_requerido(*ROLES, "Odontologo")  # el odontólogo solo puede ver
 def lista():
     buscar = request.args.get("q", "").strip()
     numero = request.args.get("pagina", 1, type=int)
@@ -41,7 +41,8 @@ def lista():
                                        Paciente.nombres.ilike(texto),
                                        Paciente.apellidos.ilike(texto)))
     pagina = consulta.order_by(Paciente.apellidos).paginate(page=numero, per_page=8, error_out=False)
-    return render_template("pacientes/lista.html", pagina=pagina, buscar=buscar)
+    return render_template("pacientes/lista.html", pagina=pagina, buscar=buscar,
+                           puede_editar=current_user.rol.nombre_rol != "Odontologo")
 
 
 @pacientes.route("/nuevo", methods=["GET", "POST"])

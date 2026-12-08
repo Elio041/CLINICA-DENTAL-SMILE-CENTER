@@ -49,7 +49,7 @@ def lista():
                                        Paciente.nombres.ilike(texto),
                                        Paciente.apellidos.ilike(texto)))
     if fecha:
-        consulta = consulta.filter(Pago.fecha_pago == datetime.strptime(fecha, "%Y-%m-%d").date())
+        consulta = consulta.filter(db.func.date(Pago.fecha_pago) == fecha)
 
     pagina = consulta.order_by(Pago.fecha_pago.desc(), Pago.id_pago.desc()).paginate(
         page=numero, per_page=8, error_out=False)

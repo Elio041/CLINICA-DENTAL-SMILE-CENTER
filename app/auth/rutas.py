@@ -5,7 +5,6 @@ from app.modelos import Usuario
 auth = Blueprint("auth", __name__)
 
 
-@auth.route("/", methods=["GET", "POST"])
 @auth.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
@@ -28,4 +27,4 @@ def login():
 @login_required
 def logout():
     logout_user()
-    return redirect(url_for("auth.login"))
+    return redirect(url_for("publico.inicio"))

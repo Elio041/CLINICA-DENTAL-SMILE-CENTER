@@ -1,44 +1,106 @@
 {% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
 {% block contenido %}
   <h3 class="mb-4">Inicio del Administrador</h3>
 
-  <div class="row mb-4">
+  <div class="row g-3 mb-4">
     <div class="col-md-4">
-      <div class="card"><div class="card-body">
-        <small class="text-muted">Citas de hoy</small>
-        <h2>{{ citas_hoy }}</h2>
-      </div></div>
+      <div class="card dato">
+        <div class="icono"><i class="bi bi-calendar-day"></i></div>
+        <div><small>Citas de hoy</small><h2>{{ citas_hoy }}</h2></div>
+      </div>
     </div>
     <div class="col-md-4">
-      <div class="card"><div class="card-body">
-        <small class="text-muted">Pacientes registrados</small>
-        <h2>{{ total_pacientes }}</h2>
-      </div></div>
+      <div class="card dato">
+        <div class="icono"><i class="bi bi-people"></i></div>
+        <div><small>Pacientes</small><h2>{{ total_pacientes }}</h2></div>
+      </div>
     </div>
     <div class="col-md-4">
-      <div class="card"><div class="card-body">
-        <small class="text-muted">Ingresos del mes</small>
-        <h2>Bs. {{ ingresos_mes }}</h2>
-      </div></div>
+      <div class="card dato">
+        <div class="icono"><i class="bi bi-cash-coin"></i></div>
+        <div><small>Ingreso del mes</small><h2>Bs. {{ ingresos_mes }}</h2></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header">Citas por mes</div>
+        <div class="card-body">
+          <canvas id="grafico-citas" height="220"
+                  data-etiquetas='{{ meses|tojson }}'
+                  data-valores='{{ citas_por_mes|tojson }}'></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header">Ingreso por tratamiento ({{ anio }})</div>
+        <div class="card-body">
+          {% if ingreso_valores %}
+            <canvas id="grafico-ingreso" height="220"
+                    data-etiquetas='{{ ingreso_etiquetas|tojson }}'
+                    data-valores='{{ ingreso_valores|tojson }}'></canvas>
+          {% else %}
+            <p class="text-center text-muted my-5">Aún no hay citas atendidas este año.</p>
+          {% endif %}
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="card">
     <div class="card-header">Próximas citas</div>
-    <table class="table mb-0">
-      <thead><tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Odontólogo</th></tr></thead>
-      <tbody>
-        {% for c in proximas %}
-          <tr>
-            <td>{{ c.fecha.strftime('%d/%m/%Y') }}</td>
-            <td>{{ c.hora.strftime('%H:%M') }}</td>
-            <td>{{ c.paciente.nombre_completo }}</td>
-            <td>{{ c.odontologo.nombre_completo }}</td>
-          </tr>
-        {% else %}
-          <tr><td colspan="4" class="text-center text-muted">No hay citas próximas</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Odontólogo</th></tr></thead>
+        <tbody>
+          {% for c in proximas %}
+            <tr>
+              <td>{{ c.fecha.strftime('%d/%m/%Y') }}</td>
+              <td>{{ c.hora.strftime('%H:%M') }}</td>
+              <td>{{ c.paciente.nombre_completo }}</td>
+              <td>{{ c.odontologo.nombre_completo }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="text-center text-muted">No hay citas próximas</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    const verdes = ['#0d9488', '#14b8a6', '#5eead4', '#0f766e', '#2dd4bf', '#99f6e4'];
+
+    const citas = document.getElementById('grafico-citas');
+    new Chart(citas, {
+      type: 'bar',
+      data: {
+        labels: JSON.parse(citas.dataset.etiquetas),
+        datasets: [{ label: 'Citas', data: JSON.parse(citas.dataset.valores),
+                     backgroundColor: '#0d9488', borderRadius: 8 }]
+      },
+      options: { plugins: { legend: { display: false } },
+                 scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+
+    // este gráfico solo existe si hay citas atendidas
+    const ingreso = document.getElementById('grafico-ingreso');
+    if (ingreso) {
+      new Chart(ingreso, {
+        type: 'doughnut',
+        data: {
+          labels: JSON.parse(ingreso.dataset.etiquetas),
+          datasets: [{ data: JSON.parse(ingreso.dataset.valores), backgroundColor: verdes }]
+        },
+        options: { plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+  </script>
 {% endblock %}

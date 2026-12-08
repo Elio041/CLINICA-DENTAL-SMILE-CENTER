@@ -4,56 +4,95 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Smile Center{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/estilo.css') }}" rel="stylesheet">
 </head>
-<body class="bg-light">
+<body>
 
-<nav class="navbar navbar-dark bg-dark px-3">
-  <span class="navbar-brand">Clínica Dental Smile Center</span>
-  <span class="text-white">
-    {{ current_user.nombre }} ({{ current_user.rol.nombre_rol }})
-    <a class="btn btn-sm btn-outline-light ms-3" href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
-  </span>
-</nav>
+{% set rol = current_user.rol.nombre_rol %}
 
-<div class="container-fluid">
-  <div class="row">
-    <div class="col-md-2 p-3">
-      {% set rol = current_user.rol.nombre_rol %}
-      <div class="list-group">
-        <a class="list-group-item list-group-item-action" href="{{ url_for('principal.inicio') }}">Inicio</a>
-        {% if rol == "Administrador" %}
-          <a class="list-group-item list-group-item-action" href="{{ url_for('usuarios.lista') }}">Usuarios</a>
-          <a class="list-group-item list-group-item-action" href="{{ url_for('odontologos.lista') }}">Odontólogos</a>
-          <a class="list-group-item list-group-item-action" href="{{ url_for('especialidades.lista') }}">Especialidades</a>
-          <a class="list-group-item list-group-item-action" href="{{ url_for('pacientes.lista') }}">Pacientes</a>
-          <a class="list-group-item list-group-item-action" href="{{ url_for('citas.lista') }}">Citas</a>
-          <a class="list-group-item list-group-item-action" href="{{ url_for('tratamientos.lista') }}">Tratamientos</a>
-          <a class="list-group-item list-group-item-action" href="{{ url_for('historial.inicio') }}">Historial</a>
-          <a class="list-group-item list-group-item-action" href="{{ url_for('pagos.lista') }}">Pagos</a>
-          <a class="list-group-item list-group-item-action" href="#">Reportes</a>
-          <a class="list-group-item list-group-item-action" href="{{ url_for('bitacora.lista') }}">Bitácora</a>
-        {% elif rol == "Odontologo" %}
-          <a class="list-group-item list-group-item-action" href="#">Citas</a>
-          <a class="list-group-item list-group-item-action" href="#">Historial</a>
-        {% else %}
-          <a class="list-group-item list-group-item-action" href="{{ url_for('pacientes.lista') }}">Pacientes</a>
-          <a class="list-group-item list-group-item-action" href="#">Citas</a>
-          <a class="list-group-item list-group-item-action" href="#">Pagos</a>
-        {% endif %}
-      </div>
-    </div>
+{# cada opción: (blueprint, destino, texto, icono) #}
+{% if rol == "Administrador" %}
+  {% set menu = [
+    ('principal', 'principal.inicio', 'Inicio', 'house-door'),
+    ('usuarios', 'usuarios.lista', 'Usuarios', 'person-gear'),
+    ('odontologos', 'odontologos.lista', 'Odontólogos', 'person-badge'),
+    ('especialidades', 'especialidades.lista', 'Especialidades', 'award'),
+    ('pacientes', 'pacientes.lista', 'Pacientes', 'people'),
+    ('citas', 'citas.lista', 'Citas', 'calendar-check'),
+    ('tratamientos', 'tratamientos.lista', 'Tratamientos', 'clipboard2-pulse'),
+    ('historial', 'historial.inicio', 'Historial', 'journal-medical'),
+    ('pagos', 'pagos.lista', 'Pagos', 'cash-coin'),
+    ('reportes', 'reportes.inicio', 'Reportes', 'bar-chart-line'),
+    ('bitacora', 'bitacora.lista', 'Bitácora', 'journal-text')] %}
+{% elif rol == "Odontologo" %}
+  {% set menu = [
+    ('principal', 'principal.inicio', 'Inicio', 'house-door'),
+    ('citas', 'citas.lista', 'Citas', 'calendar-check'),
+    ('pacientes', 'pacientes.lista', 'Pacientes', 'people'),
+    ('historial', 'historial.inicio', 'Historial', 'journal-medical')] %}
+{% else %}
+  {% set menu = [
+    ('principal', 'principal.inicio', 'Inicio', 'house-door'),
+    ('pacientes', 'pacientes.lista', 'Pacientes', 'people'),
+    ('citas', 'citas.lista', 'Citas', 'calendar-check'),
+    ('pagos', 'pagos.lista', 'Pagos', 'cash-coin')] %}
+{% endif %}
 
-    <div class="col-md-10 p-4">
-      {% with mensajes = get_flashed_messages(with_categories=true) %}
-        {% for categoria, mensaje in mensajes %}
-          <div class="alert alert-{{ categoria }}">{{ mensaje }}</div>
-        {% endfor %}
-      {% endwith %}
-      {% block contenido %}{% endblock %}
+<header class="topbar navbar navbar-dark sticky-top px-3">
+  <div class="d-flex align-items-center gap-2">
+    <button class="btn btn-sm btn-outline-light d-md-none" data-bs-toggle="offcanvas" data-bs-target="#menu">
+      <i class="bi bi-list"></i>
+    </button>
+    <img src="{{ url_for('static', filename='img/logo.svg') }}" class="logo" alt="Logo">
+    <div class="lh-1 text-white">
+      <div class="fw-semibold">Centro de Sonrisa Dental</div>
+      <small class="opacity-75">Clínica Dental</small>
     </div>
   </div>
+
+  <div class="dropdown">
+    <button class="btn btn-sm text-white dropdown-toggle" data-bs-toggle="dropdown">
+      <span class="avatar">{{ current_user.nombre[:1]|upper }}</span>
+      <span class="d-none d-sm-inline">{{ current_user.nombre }} ({{ rol }})</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li><span class="dropdown-item-text small text-muted">{{ current_user.correo }}</span></li>
+      <li><hr class="dropdown-divider"></li>
+      <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+        <i class="bi bi-box-arrow-right"></i> Cerrar sesión</a></li>
+    </ul>
+  </div>
+</header>
+
+<div class="marco">
+  <aside class="offcanvas-md offcanvas-start menu-lateral" id="menu">
+    <div class="offcanvas-header d-md-none">
+      <h5 class="offcanvas-title">Menú</h5>
+      <button class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#menu"></button>
+    </div>
+    <nav class="offcanvas-body d-block p-3">
+      {% for bp, destino, texto, icono in menu %}
+        <a class="menu-item {% if request.blueprint == bp %}activo{% endif %}" href="{{ url_for(destino) }}">
+          <i class="bi bi-{{ icono }}"></i> {{ texto }}
+        </a>
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <main class="contenido">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for categoria, mensaje in mensajes %}
+        <div class="alert alert-{{ categoria }}">{{ mensaje }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+  </main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

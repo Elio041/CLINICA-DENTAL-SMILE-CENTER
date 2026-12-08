@@ -1,22 +1,53 @@
 {% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
 {% block contenido %}
-  <h3 class="mb-4">Inicio del Odontólogo</h3>
+  {% set colores = {'pendiente': 'bg-warning text-dark', 'atendida': 'bg-success', 'cancelada': 'bg-secondary'} %}
+  <h3 class="mb-1">Inicio del Odontólogo</h3>
+  <p class="text-muted mb-4">Bienvenido, {{ current_user.nombre }}</p>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card dato">
+        <div class="icono"><i class="bi bi-calendar-day"></i></div>
+        <div><small>Citas de hoy</small><h2>{{ citas|length }}</h2></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card dato">
+        <div class="icono"><i class="bi bi-hourglass-split"></i></div>
+        <div><small>Por atender</small><h2>{{ pendientes }}</h2></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card dato">
+        <div class="icono"><i class="bi bi-check2-circle"></i></div>
+        <div><small>Atendidas hoy</small><h2>{{ atendidas }}</h2></div>
+      </div>
+    </div>
+  </div>
 
   <div class="card">
     <div class="card-header">Mis citas de hoy</div>
-    <table class="table mb-0">
-      <thead><tr><th>Hora</th><th>Paciente</th><th>Estado</th></tr></thead>
-      <tbody>
-        {% for c in citas %}
-          <tr>
-            <td>{{ c.hora.strftime('%H:%M') }}</td>
-            <td>{{ c.paciente.nombre_completo }}</td>
-            <td>{{ c.estado }}</td>
-          </tr>
-        {% else %}
-          <tr><td colspan="3" class="text-center text-muted">No tienes citas hoy</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Hora</th><th>Paciente</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          {% for c in citas %}
+            <tr>
+              <td>{{ c.hora.strftime('%H:%M') }}</td>
+              <td>{{ c.paciente.nombre_completo }}</td>
+              <td><span class="badge {{ colores[c.estado] }}">{{ c.estado|capitalize }}</span></td>
+              <td>
+                {% if c.estado == 'pendiente' %}
+                  <a href="{{ url_for('historial.atender', id=c.id_cita) }}" class="btn btn-sm btn-success">Atender</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="text-center text-muted">No tienes citas hoy</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 {% endblock %}

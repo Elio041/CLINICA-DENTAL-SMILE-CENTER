@@ -3,7 +3,9 @@
 {% block contenido %}
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h3>Pacientes</h3>
-    <a href="{{ url_for('pacientes.nuevo') }}" class="btn btn-primary">+ Nuevo paciente</a>
+    {% if puede_editar %}
+      <a href="{{ url_for('pacientes.nuevo') }}" class="btn btn-primary">+ Nuevo paciente</a>
+    {% endif %}
   </div>
 
   <form class="row g-2 mb-3" method="get">
@@ -17,11 +19,13 @@
   </form>
 
   <div class="card">
+    <div class="table-responsive">
     <table class="table table-hover mb-0">
       <thead>
         <tr>
           <th>CI</th><th>Nombre completo</th><th>Fecha nac.</th>
-          <th>Teléfono</th><th>Dirección</th><th>Acciones</th>
+          <th>Teléfono</th><th>Dirección</th>
+          {% if puede_editar %}<th>Acciones</th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -32,20 +36,23 @@
             <td>{{ p.fecha_nacimiento.strftime('%d/%m/%Y') if p.fecha_nacimiento else '' }}</td>
             <td>{{ p.telefono or '' }}</td>
             <td>{{ p.direccion or '' }}</td>
-            <td>
-              <a href="{{ url_for('pacientes.editar', id=p.id_paciente) }}"
-                 class="btn btn-sm btn-outline-primary">Editar</a>
-              <form method="post" action="{{ url_for('pacientes.eliminar', id=p.id_paciente) }}"
-                    class="d-inline" onsubmit="return confirm('¿Eliminar a este paciente?')">
-                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
-              </form>
-            </td>
+            {% if puede_editar %}
+              <td>
+                <a href="{{ url_for('pacientes.editar', id=p.id_paciente) }}"
+                   class="btn btn-sm btn-outline-primary">Editar</a>
+                <form method="post" action="{{ url_for('pacientes.eliminar', id=p.id_paciente) }}"
+                      class="d-inline" onsubmit="return confirm('¿Eliminar a este paciente?')">
+                  <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                </form>
+              </td>
+            {% endif %}
           </tr>
         {% else %}
           <tr><td colspan="6" class="text-center text-muted">No hay pacientes</td></tr>
         {% endfor %}
       </tbody>
     </table>
+    </div>
   </div>
 
   {% if pagina.pages > 1 %}
