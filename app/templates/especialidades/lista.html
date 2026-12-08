@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Especialidades{% endblock %}
+{% block contenido %}
+  <h3 class="mb-3">Especialidades</h3>
+
+  <form method="post" class="row g-2 mb-3">
+    <div class="col-md-5">
+      <input type="text" name="nombre" class="form-control" placeholder="Nueva especialidad" required>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-primary">+ Nueva especialidad</button>
+    </div>
+  </form>
+
+  <div class="card">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>N.º</th><th>Nombre</th><th>Acciones</th></tr></thead>
+      <tbody>
+        {% for e in especialidades %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ e.nombre_especialidad }}</td>
+            <td>
+              <a href="{{ url_for('especialidades.editar', id=e.id_especialidad) }}"
+                 class="btn btn-sm btn-outline-primary">Editar</a>
+              <form method="post" action="{{ url_for('especialidades.eliminar', id=e.id_especialidad) }}"
+                    class="d-inline" onsubmit="return confirm('¿Eliminar esta especialidad?')">
+                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" class="text-center text-muted">No hay especialidades</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

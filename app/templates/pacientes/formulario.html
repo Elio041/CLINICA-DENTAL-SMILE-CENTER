@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}Paciente{% endblock %}
+{% block contenido %}
+  <h3 class="mb-3">{{ 'Editar paciente' if editando else 'Nuevo paciente' }}</h3>
+
+  <form method="post" class="card card-body">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">CI</label>
+        <input type="text" name="ci" class="form-control" value="{{ paciente.ci or '' }}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Nombres</label>
+        <input type="text" name="nombres" class="form-control" value="{{ paciente.nombres or '' }}" required>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label">Apellidos</label>
+        <input type="text" name="apellidos" class="form-control" value="{{ paciente.apellidos or '' }}" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Fecha de nacimiento</label>
+        <input type="date" name="fecha_nacimiento" class="form-control" value="{{ paciente.fecha_nacimiento or '' }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Sexo</label>
+        <select name="sexo" class="form-select">
+          <option value="Femenino" {% if paciente.sexo == 'Femenino' %}selected{% endif %}>Femenino</option>
+          <option value="Masculino" {% if paciente.sexo == 'Masculino' %}selected{% endif %}>Masculino</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Teléfono</label>
+        <input type="text" name="telefono" class="form-control" value="{{ paciente.telefono or '' }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Correo</label>
+        <input type="email" name="correo" class="form-control" value="{{ paciente.correo or '' }}">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Dirección</label>
+        <input type="text" name="direccion" class="form-control" value="{{ paciente.direccion or '' }}">
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <button class="btn btn-primary">Guardar</button>
+      <a href="{{ url_for('pacientes.lista') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

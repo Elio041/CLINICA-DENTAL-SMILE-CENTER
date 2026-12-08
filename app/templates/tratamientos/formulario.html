@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Tratamiento{% endblock %}
+{% block contenido %}
+  <h3 class="mb-3">{{ 'Editar tratamiento' if editando else 'Nuevo tratamiento' }}</h3>
+
+  <form method="post" class="card card-body" style="max-width: 600px;">
+    <div class="mb-3">
+      <label class="form-label">Nombre</label>
+      <input type="text" name="nombre" class="form-control" value="{{ tratamiento.nombre or '' }}" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Descripción</label>
+      <input type="text" name="descripcion" class="form-control" value="{{ tratamiento.descripcion or '' }}">
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Precio (Bs.)</label>
+        <input type="number" step="0.01" min="0" name="precio" class="form-control"
+               value="{{ tratamiento.precio or '' }}" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Duración (minutos)</label>
+        <input type="number" min="1" name="duracion_min" class="form-control"
+               value="{{ tratamiento.duracion_min or '' }}">
+      </div>
+    </div>
+    <div>
+      <button class="btn btn-primary">Guardar</button>
+      <a href="{{ url_for('tratamientos.lista') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

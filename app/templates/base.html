@@ -25,10 +25,10 @@
         {% if rol == "Administrador" %}
           <a class="list-group-item list-group-item-action" href="#">Usuarios</a>
           <a class="list-group-item list-group-item-action" href="#">Odontólogos</a>
-          <a class="list-group-item list-group-item-action" href="#">Especialidades</a>
-          <a class="list-group-item list-group-item-action" href="#">Pacientes</a>
+          <a class="list-group-item list-group-item-action" href="{{ url_for('especialidades.lista') }}">Especialidades</a>
+          <a class="list-group-item list-group-item-action" href="{{ url_for('pacientes.lista') }}">Pacientes</a>
           <a class="list-group-item list-group-item-action" href="#">Citas</a>
-          <a class="list-group-item list-group-item-action" href="#">Tratamientos</a>
+          <a class="list-group-item list-group-item-action" href="{{ url_for('tratamientos.lista') }}">Tratamientos</a>
           <a class="list-group-item list-group-item-action" href="#">Historial</a>
           <a class="list-group-item list-group-item-action" href="#">Pagos</a>
           <a class="list-group-item list-group-item-action" href="#">Reportes</a>
@@ -37,7 +37,7 @@
           <a class="list-group-item list-group-item-action" href="#">Citas</a>
           <a class="list-group-item list-group-item-action" href="#">Historial</a>
         {% else %}
-          <a class="list-group-item list-group-item-action" href="#">Pacientes</a>
+          <a class="list-group-item list-group-item-action" href="{{ url_for('pacientes.lista') }}">Pacientes</a>
           <a class="list-group-item list-group-item-action" href="#">Citas</a>
           <a class="list-group-item list-group-item-action" href="#">Pagos</a>
         {% endif %}

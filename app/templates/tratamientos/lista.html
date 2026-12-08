@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Tratamientos{% endblock %}
+{% block contenido %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Tratamientos</h3>
+    <a href="{{ url_for('tratamientos.nuevo') }}" class="btn btn-primary">+ Nuevo tratamiento</a>
+  </div>
+
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-md-6">
+      <input type="text" name="q" value="{{ buscar }}" class="form-control" placeholder="Buscar tratamiento">
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-secondary">Buscar</button>
+    </div>
+  </form>
+
+  <div class="card">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>Nombre</th><th>Descripción</th><th>Precio</th><th>Duración</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for t in tratamientos %}
+          <tr>
+            <td>{{ t.nombre }}</td>
+            <td>{{ t.descripcion or '' }}</td>
+            <td>Bs. {{ t.precio }}</td>
+            <td>{{ t.duracion_min or '' }} min</td>
+            <td>
+              <a href="{{ url_for('tratamientos.editar', id=t.id_tratamiento) }}"
+                 class="btn btn-sm btn-outline-primary">Editar</a>
+              <form method="post" action="{{ url_for('tratamientos.eliminar', id=t.id_tratamiento) }}"
+                    class="d-inline" onsubmit="return confirm('¿Eliminar este tratamiento?')">
+                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted">No hay tratamientos</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

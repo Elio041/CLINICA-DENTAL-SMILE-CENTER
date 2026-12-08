@@ -15,15 +15,26 @@ def create_app():
 
     from app.auth.rutas import auth
     from app.principal.rutas import principal
+
     app.register_blueprint(auth)
     app.register_blueprint(principal)
 
     from app.comandos import registrar_comandos
     registrar_comandos(app)
 
+    from app.pacientes.rutas import pacientes
+    app.register_blueprint(pacientes)
+
+    from app.especialidades.rutas import especialidades
+    from app.tratamientos.rutas import tratamientos
+    app.register_blueprint(especialidades)
+    app.register_blueprint(tratamientos)
+
     @app.errorhandler(403)
     def prohibido(error):
         return render_template("403.html"), 403
+
+    
     return app
 
     #@app.route("/")
